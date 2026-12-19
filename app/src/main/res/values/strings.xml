@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">MyMacrosTracker</string>
+    <string name="search_hint">Buscar alimento (ej. avena, pollo...)</string>
+    <string name="search_button">Buscar</string>
+    <string name="status_initial">Escribe un alimento y pulsa Buscar.</string>
+    <string name="status_empty_query">Introduce un término de búsqueda.</string>
+    <string name="status_no_results">No se encontraron alimentos para esa búsqueda.</string>
+    <string name="status_error">Error al consultar el servidor: %1$s</string>
+    <string name="food_name_unknown">Sin nombre</string>
+    <string name="food_brand_unknown">Sin marca</string>
+    <string name="food_image_desc">Imagen del alimento</string>
 </resources>

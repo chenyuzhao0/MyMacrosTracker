@@ -1,6 +1,8 @@
 package com.example.mymacrostracker.model;
 
-public class FoodItem {
+import java.io.Serializable;
+
+public class FoodItem implements Serializable {
     private final String name;
     private final String brand;
     private final String imageUrl;
@@ -49,9 +51,26 @@ public class FoodItem {
     }
 
     public Double calculateKcal(double grams) {
-        if (kcalPer100g == null || grams < 0) {
+        return calculateForGrams(kcalPer100g, grams);
+    }
+
+    public Double calculateProtein(double grams) {
+        return calculateForGrams(proteinPer100g, grams);
+    }
+
+    public Double calculateCarbs(double grams) {
+        return calculateForGrams(carbsPer100g, grams);
+    }
+
+    public Double calculateFat(double grams) {
+        return calculateForGrams(fatPer100g, grams);
+    }
+
+    private Double calculateForGrams(Double per100g, double grams) {
+        if (per100g == null || grams < 0) {
             return null;
         }
-        return kcalPer100g / 100.0 * grams;
+        return grams * (per100g / 100);
     }
+
 }

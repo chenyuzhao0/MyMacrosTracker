@@ -9,4 +9,12 @@
     <string name="food_name_unknown">Sin nombre</string>
     <string name="food_brand_unknown">Sin marca</string>
     <string name="food_image_desc">Imagen del alimento</string>
+    <string name="detail_back_button">Volver</string>
+    <string name="detail_per_100g_title">Valores nutricionales (por 100 g)</string>
+    <string name="detail_calc_title">Calculadora por cantidad (g)</string>
+    <string name="detail_grams_hint">Gramos (ej. 100)</string>
+    <string name="detail_grams_invalid">Introduce una cantidad válida (≥ 0 g).</string>
+    <string name="detail_share_button">Compartir macros</string>
+    <string name="detail_share_chooser">Compartir resumen nutricional</string>
+    <string name="detail_missing_food">No se pudo cargar el alimento.</string>
 </resources>

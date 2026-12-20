@@ -1,9 +1,9 @@
 package com.example.mymacrostracker;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.mymacrostracker.databinding.ActivityMainBinding;
 import com.example.mymacrostracker.model.FoodItem;
 import com.example.mymacrostracker.network.FoodSearchService;
+import com.example.mymacrostracker.ui.DetailActivity;
 import com.example.mymacrostracker.ui.FoodAdapter;
 
 import java.util.List;
@@ -40,9 +41,7 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        adapter = new FoodAdapter(item ->
-                Toast.makeText(this, item.getName(), Toast.LENGTH_SHORT).show()
-        );
+        adapter = new FoodAdapter(this::openFoodDetail);
         binding.rvFoods.setLayoutManager(new LinearLayoutManager(this));
         binding.rvFoods.setAdapter(adapter);
 
@@ -54,6 +53,12 @@ public class MainActivity extends AppCompatActivity {
             }
             return false;
         });
+    }
+
+    private void openFoodDetail(FoodItem item) {
+        Intent intent = new Intent(this, DetailActivity.class);
+        intent.putExtra(DetailActivity.EXTRA_FOOD_ITEM, item);
+        startActivity(intent);
     }
 
     private void triggerSearch() {
@@ -84,8 +89,6 @@ public class MainActivity extends AppCompatActivity {
                 showStatus(getString(R.string.status_error, e.getMessage()));
             }
         });
-
-
     }
 
     private void showLoading(boolean isLoading) {

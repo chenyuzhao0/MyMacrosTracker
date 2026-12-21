@@ -92,10 +92,19 @@
             tools:text="Para 100.0 g:\nCalorías: 375.0 kcal\nProteínas: 14.0 g\nCarbohidratos: 59.0 g\nGrasas: 7.0 g" />
 
         <Button
-            android:id="@+id/btnShare"
+            android:id="@+id/btnToggleOffline"
+            style="?attr/materialButtonOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
+            android:enabled="false"
+            android:text="@string/detail_save_offline" />
+
+        <Button
+            android:id="@+id/btnShare"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:text="@string/detail_share_button" />
 
     </LinearLayout>

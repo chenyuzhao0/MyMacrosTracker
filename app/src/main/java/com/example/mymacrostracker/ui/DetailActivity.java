@@ -15,6 +15,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.bumptech.glide.Glide;
 import com.example.mymacrostracker.R;
+import com.example.mymacrostracker.data.FoodStorageService;
 import com.example.mymacrostracker.databinding.ActivityDetailBinding;
 import com.example.mymacrostracker.model.FoodItem;
 
@@ -25,8 +26,10 @@ public class DetailActivity extends AppCompatActivity {
     public static final String EXTRA_FOOD_ITEM = "extra_food_item";
 
     private ActivityDetailBinding binding;
+    private FoodStorageService storageService;
     private FoodItem foodItem;
     private double currentGrams = 100.0;
+    private boolean isSavedOffline = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,8 +52,10 @@ public class DetailActivity extends AppCompatActivity {
         }
 
         binding.btnBack.setOnClickListener(v -> finish());
+        storageService = new FoodStorageService(this);
         renderBaseInfo();
         updateCalculatedMacros(currentGrams);
+        checkOfflineStatus();
 
         binding.etGrams.addTextChangedListener(new TextWatcher() {
             @Override
@@ -67,7 +72,82 @@ public class DetailActivity extends AppCompatActivity {
             }
         });
 
+        binding.btnToggleOffline.setOnClickListener(v -> toggleOfflineStatus());
         binding.btnShare.setOnClickListener(v -> shareSummary(buildShareSummary()));
+    }
+
+    private void checkOfflineStatus() {
+        storageService.existsAsync(foodItem, new FoodStorageService.StorageCallback<Boolean>() {
+            @Override
+            public void onSuccess(Boolean exists) {
+                isSavedOffline = Boolean.TRUE.equals(exists);
+                updateOfflineButton();
+                binding.btnToggleOffline.setEnabled(true);
+            }
+
+            @Override
+            public void onError(Exception e) {
+                binding.btnToggleOffline.setEnabled(true);
+                Toast.makeText(DetailActivity.this,
+                        getString(R.string.storage_error, e.getMessage()),
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void toggleOfflineStatus() {
+        binding.btnToggleOffline.setEnabled(false);
+        if (isSavedOffline) {
+            storageService.deleteAsync(foodItem, new FoodStorageService.StorageCallback<Void>() {
+                @Override
+                public void onSuccess(Void result) {
+                    isSavedOffline = false;
+                    updateOfflineButton();
+                    binding.btnToggleOffline.setEnabled(true);
+                    Toast.makeText(DetailActivity.this, R.string.detail_removed_toast, Toast.LENGTH_SHORT).show();
+                }
+
+                @Override
+                public void onError(Exception e) {
+                    binding.btnToggleOffline.setEnabled(true);
+                    Toast.makeText(DetailActivity.this,
+                            getString(R.string.storage_error, e.getMessage()),
+                            Toast.LENGTH_SHORT).show();
+                }
+            });
+        } else {
+            storageService.saveAsync(foodItem, new FoodStorageService.StorageCallback<Void>() {
+                @Override
+                public void onSuccess(Void result) {
+                    isSavedOffline = true;
+                    updateOfflineButton();
+                    binding.btnToggleOffline.setEnabled(true);
+                    Toast.makeText(DetailActivity.this, R.string.detail_saved_toast, Toast.LENGTH_SHORT).show();
+                }
+
+                @Override
+                public void onError(Exception e) {
+                    binding.btnToggleOffline.setEnabled(true);
+                    Toast.makeText(DetailActivity.this,
+                            getString(R.string.storage_error, e.getMessage()),
+                            Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+    }
+
+    private void updateOfflineButton() {
+        binding.btnToggleOffline.setText(
+                isSavedOffline ? R.string.detail_remove_offline : R.string.detail_save_offline
+        );
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (storageService != null) {
+            storageService.shutdown();
+        }
     }
 
     @SuppressWarnings("deprecation")

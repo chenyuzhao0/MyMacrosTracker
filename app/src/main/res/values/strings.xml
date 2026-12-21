@@ -24,4 +24,13 @@
     <string name="notification_body">Recuerda registrar tus comidas y revisar tus macros de hoy.</string>
     <string name="notification_permission_denied">Permiso de notificaciones denegado. Puedes activarlo en Ajustes.</string>
     <string name="notification_sent_toast">Recordatorio enviado.</string>
+    <string name="offline_button">Guardados (Offline)</string>
+    <string name="status_no_saved">No tienes alimentos guardados offline todavía.</string>
+    <string name="status_offline_loaded">Alimentos guardados en SQLite: %1$d</string>
+    <string name="status_error_offline_hint">Error de red (%1$s). Pulsa Guardados (Offline) para consultar tus alimentos locales.</string>
+    <string name="detail_save_offline">Guardar offline</string>
+    <string name="detail_remove_offline">Quitar de guardados</string>
+    <string name="detail_saved_toast">Guardado en SQLite para consulta offline.</string>
+    <string name="detail_removed_toast">Eliminado de guardados offline.</string>
+    <string name="storage_error">Error de base de datos: %1$s</string>
 </resources>

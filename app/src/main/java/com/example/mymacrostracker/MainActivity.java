@@ -19,6 +19,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.example.mymacrostracker.data.FoodStorageService;
 import com.example.mymacrostracker.databinding.ActivityMainBinding;
 import com.example.mymacrostracker.model.FoodItem;
 import com.example.mymacrostracker.network.FoodSearchService;
@@ -32,6 +33,8 @@ public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding binding;
     private FoodAdapter adapter;
+    private FoodStorageService storageService;
+    private boolean showingOffline = false;
 
     private final FoodSearchService searchService = new FoodSearchService();
 
@@ -62,9 +65,11 @@ public class MainActivity extends AppCompatActivity {
         binding.rvFoods.setLayoutManager(new LinearLayoutManager(this));
         binding.rvFoods.setAdapter(adapter);
 
+        storageService = new FoodStorageService(this);
         NotificationHelper.createNotificationChannel(this);
 
         binding.btnSearch.setOnClickListener(v -> triggerSearch());
+        binding.btnOffline.setOnClickListener(v -> loadSavedFoods(true));
         binding.btnReminder.setOnClickListener(v -> requestAndSendReminder());
         binding.etSearch.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
@@ -105,7 +110,44 @@ public class MainActivity extends AppCompatActivity {
         performSearch(query);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (showingOffline) {
+            loadSavedFoods(false);
+        }
+    }
+
+    private void loadSavedFoods(boolean showToast) {
+        showingOffline = true;
+        showLoading(true);
+        storageService.getAllAsync(new FoodStorageService.StorageCallback<List<FoodItem>>() {
+            @Override
+            public void onSuccess(List<FoodItem> items) {
+                showLoading(false);
+                adapter.submitList(items);
+                if (items.isEmpty()) {
+                    showStatus(getString(R.string.status_no_saved));
+                } else if (showToast) {
+                    Toast.makeText(
+                            MainActivity.this,
+                            getString(R.string.status_offline_loaded, items.size()),
+                            Toast.LENGTH_SHORT
+                    ).show();
+                }
+            }
+
+            @Override
+            public void onError(Exception e) {
+                showLoading(false);
+                adapter.submitList(null);
+                showStatus(getString(R.string.storage_error, e.getMessage()));
+            }
+        });
+    }
+
     private void performSearch(String query) {
+        showingOffline = false;
         showLoading(true);
         searchService.searchAsync(query, new FoodSearchService.SearchCallback() {
             @Override
@@ -121,7 +163,7 @@ public class MainActivity extends AppCompatActivity {
             public void onError(Exception e) {
                 showLoading(false);
                 adapter.submitList(null);
-                showStatus(getString(R.string.status_error, e.getMessage()));
+                showStatus(getString(R.string.status_error_offline_hint, e.getMessage()));
             }
         });
     }
@@ -144,5 +186,8 @@ public class MainActivity extends AppCompatActivity {
     public void onDestroy() {
         super.onDestroy();
         searchService.shutdown();
+        if (storageService != null) {
+            storageService.shutdown();
+        }
     }
 }

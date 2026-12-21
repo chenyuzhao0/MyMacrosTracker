@@ -33,4 +33,13 @@
     <string name="detail_saved_toast">Guardado en SQLite para consulta offline.</string>
     <string name="detail_removed_toast">Eliminado de guardados offline.</string>
     <string name="storage_error">Error de base de datos: %1$s</string>
+    <string name="login_title">MyMacrosTracker</string>
+    <string name="login_subtitle">Inicia sesión para consultar y guardar tus macros</string>
+    <string name="login_username_hint">Usuario</string>
+    <string name="login_password_hint">Contraseña</string>
+    <string name="login_keep_logged_in">Mantener sesión iniciada</string>
+    <string name="login_button">Entrar</string>
+    <string name="login_error_empty">Introduce usuario y contraseña.</string>
+    <string name="main_welcome_user">Hola, %1$s</string>
+    <string name="main_logout_button">Salir</string>
 </resources>

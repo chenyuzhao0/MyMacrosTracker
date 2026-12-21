@@ -20,20 +20,25 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.mymacrostracker.data.FoodStorageService;
+import com.example.mymacrostracker.data.SessionManager;
 import com.example.mymacrostracker.databinding.ActivityMainBinding;
 import com.example.mymacrostracker.model.FoodItem;
 import com.example.mymacrostracker.network.FoodSearchService;
 import com.example.mymacrostracker.ui.DetailActivity;
 import com.example.mymacrostracker.ui.FoodAdapter;
+import com.example.mymacrostracker.ui.LoginActivity;
 import com.example.mymacrostracker.ui.NotificationHelper;
 
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
+    public static final String EXTRA_USERNAME = "extra_username";
+
     private ActivityMainBinding binding;
     private FoodAdapter adapter;
     private FoodStorageService storageService;
+    private SessionManager sessionManager;
     private boolean showingOffline = false;
 
     private final FoodSearchService searchService = new FoodSearchService();
@@ -51,6 +56,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        sessionManager = new SessionManager(this);
+        String username = resolveUsername();
+        if (username.isEmpty()) {
+            redirectToLogin();
+            return;
+        }
+
         EdgeToEdge.enable(this);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -60,6 +73,9 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        binding.tvWelcome.setText(getString(R.string.main_welcome_user, username));
+        binding.btnLogout.setOnClickListener(v -> logout());
 
         adapter = new FoodAdapter(this::openFoodDetail);
         binding.rvFoods.setLayoutManager(new LinearLayoutManager(this));
@@ -78,6 +94,26 @@ public class MainActivity extends AppCompatActivity {
             }
             return false;
         });
+    }
+
+    private String resolveUsername() {
+        String fromIntent = getIntent() != null ? getIntent().getStringExtra(EXTRA_USERNAME) : null;
+        if (fromIntent != null && !fromIntent.trim().isEmpty()) {
+            return fromIntent.trim();
+        }
+        return sessionManager.getUsername();
+    }
+
+    private void logout() {
+        sessionManager.logout();
+        redirectToLogin();
+    }
+
+    private void redirectToLogin() {
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     private void openFoodDetail(FoodItem item) {

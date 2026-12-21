@@ -17,4 +17,11 @@
     <string name="detail_share_button">Compartir macros</string>
     <string name="detail_share_chooser">Compartir resumen nutricional</string>
     <string name="detail_missing_food">No se pudo cargar el alimento.</string>
+    <string name="notification_button">Enviar recordatorio</string>
+    <string name="notification_channel_name">Recordatorios de macros</string>
+    <string name="notification_channel_desc">Avisos para recordar registrar tus comidas y macros diarios.</string>
+    <string name="notification_title">MyMacrosTracker</string>
+    <string name="notification_body">Recuerda registrar tus comidas y revisar tus macros de hoy.</string>
+    <string name="notification_permission_denied">Permiso de notificaciones denegado. Puedes activarlo en Ajustes.</string>
+    <string name="notification_sent_toast">Recordatorio enviado.</string>
 </resources>

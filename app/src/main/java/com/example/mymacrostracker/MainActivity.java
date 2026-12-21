@@ -1,12 +1,19 @@
 package com.example.mymacrostracker;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -17,6 +24,7 @@ import com.example.mymacrostracker.model.FoodItem;
 import com.example.mymacrostracker.network.FoodSearchService;
 import com.example.mymacrostracker.ui.DetailActivity;
 import com.example.mymacrostracker.ui.FoodAdapter;
+import com.example.mymacrostracker.ui.NotificationHelper;
 
 import java.util.List;
 
@@ -26,6 +34,15 @@ public class MainActivity extends AppCompatActivity {
     private FoodAdapter adapter;
 
     private final FoodSearchService searchService = new FoodSearchService();
+
+    private final ActivityResultLauncher<String> notificationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                if (isGranted) {
+                    sendReminderNotification();
+                } else {
+                    Toast.makeText(this, R.string.notification_permission_denied, Toast.LENGTH_LONG).show();
+                }
+            });
 
 
     @Override
@@ -45,7 +62,10 @@ public class MainActivity extends AppCompatActivity {
         binding.rvFoods.setLayoutManager(new LinearLayoutManager(this));
         binding.rvFoods.setAdapter(adapter);
 
+        NotificationHelper.createNotificationChannel(this);
+
         binding.btnSearch.setOnClickListener(v -> triggerSearch());
+        binding.btnReminder.setOnClickListener(v -> requestAndSendReminder());
         binding.etSearch.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 triggerSearch();
@@ -59,6 +79,21 @@ public class MainActivity extends AppCompatActivity {
         Intent intent = new Intent(this, DetailActivity.class);
         intent.putExtra(DetailActivity.EXTRA_FOOD_ITEM, item);
         startActivity(intent);
+    }
+
+    private void requestAndSendReminder() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            return;
+        }
+        sendReminderNotification();
+    }
+
+    private void sendReminderNotification() {
+        NotificationHelper.showReminderNotification(this);
+        Toast.makeText(this, R.string.notification_sent_toast, Toast.LENGTH_SHORT).show();
     }
 
     private void triggerSearch() {
